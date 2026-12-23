@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shape Freeze | Skye Toons Studio</title>
+<style>*{box-sizing:border-box}body{font:18px/1.4 system-ui;background:#f3f5ff;color:#18294d;margin:20px auto;padding:0 14px;max-width:760px;text-align:center}h1{font-size:clamp(30px,7vw,50px);margin:8px}small{font-weight:bold;letter-spacing:.13em;color:#5342ae}section{border-radius:26px;background:white;border:2px solid #dde4ff;margin:14px auto;padding:12px}button,a{touch-action:manipulation;cursor:pointer;color:white;background:#4131a3;border:0;border-radius:15px;padding:12px 14px;font:bold 17px system-ui;display:inline-block;margin:4px;text-decoration:none}[hidden]{display:none!important}#answers button{min-width:50px}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:4px solid #ff9f00}svg{max-width:100%;display:block;margin:auto;touch-action:manipulation}#quiz svg{height:138px}#quiz svg{width:100%}#pic svg{width:100%;max-width:590px}#pic [role="button"]{cursor:pointer}#palette button{width:44px;height:44px;border-radius:50%;border:2px solid #18294d}button[aria-pressed=true]{outline:3px solid #162443;outline-offset:2px}h2,p{margin:10px}#message{font-weight:bold;color:#4131a3}</style>
+<small>SKYE TOONS STUDIO</small><h1>Shape Freeze</h1><a href="https://youtu.be/JzV1Esq9Stk">Sing along on YouTube</a><a href="#sheets">Print the activities</a>
+<section><h2 id="prompt"></h2><div id="quiz"></div><div id="answers"></div><p id="message" aria-live="polite"></p><button id="next">Next round</button></section>
+<section><h2>Tap to color</h2><p>Choose a color, then tap a large space.</p><div id="palette"></div><div id="pic"><svg width="800" height="600" viewBox="0 0 800 600" style="height:auto" xmlns="http://www.w3.org/2000/svg" stroke="#172344" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="150" cy="146" r="101" fill="white"/><path d="M400 32 L507 234 H293 Z" fill="white"/><rect x="561" y="49" width="184" height="184" rx="3" fill="white"/><path d="M205 392 Q105 380 78 318 Q125 314 169 340 L163 266 Q217 280 228 330 Q245 276 309 268 L280 345 Q331 310 372 332 Q314 400 205 392 Z" fill="white"/><rect x="102" y="356" width="253" height="222" rx="93" fill="white"/><circle cx="197" cy="435" r="12" fill="#172344"/><circle cx="259" cy="435" r="12" fill="#172344"/><path d="M206 460 q22 25 44 0" fill="none"/><path d="M131 501 L177 542 L223 501 L269 542 L320 501" fill="none"/><path d="M572 370 Q563 267 699 278 Q682 363 572 370 Z" fill="white"/><circle cx="571" cy="465" r="113" fill="white"/><circle cx="540" cy="451" r="12" fill="#172344"/><circle cx="602" cy="451" r="12" fill="#172344"/><path d="M549 476 q22 25 44 0" fill="none"/></svg></div>
+<button id="undo">Undo</button><button id="save">Save picture</button><button onclick="print()">Print</button></section>
+<p id="sheets">For grown-ups · Free activity sheets</p><a href="shape-freeze-Letter.pdf">US Letter</a><a href="shape-freeze-A4.pdf">A4</a> 
+<style>@media print{button,a,small,p,section:first-of-type,#palette{display:none}section{border:none}}</style>
+<script>
+const $=s=>document.getElementById(s),shape=true,labels=shape?['Circle','Triangle','Square']:['1','2','3']
+let round=-1,solution,solved=false
+function play(){
+ round++;solution=[1,0,2,1,2,0][round%6];solved=false
+ $('message').textContent='Choose one below.';$('next').hidden=true
+ $('prompt').textContent=shape?'Which shape is missing?':'Which number is missing?'
+ let a=shape?['<circle r="55"/>','<path d="M0 -60 L60 44 H-60 Z"/>','<rect x="-47" y="-47" width="94" height="94"/>']:labels.map(v=>'<rect x="-55" y="-50" width="110" height="100" rx="12"/><text y="21">'+v+'</text>')
+ $('quiz').innerHTML='<svg viewBox="0 0 510 160" xmlns="http://www.w3.org/2000/svg"><style>text{font:bold 65px sans-serif;text-anchor:middle;fill:#192450}</style>'+a.map((m,k)=>'<g transform="translate('+(85+170*(shape?(k+round)%3:k))+' 80) rotate('+(shape&&round%2&&k!==solution?35:0)+')" fill="#47dcf8" stroke="#18294d" stroke-width="4">'+(k===solution?'<text y="21">?</text>':m)+'</g>').join('')+'</svg>'
+ $('answers').replaceChildren()
+ labels.forEach((n,k)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(solved)return;if(k!==solution){$('message').textContent=shape?'Try again. Which one can’t you see?':'Count in order. One, two, three.';return}
+ solved=true;$('message').textContent=shape?['Yes! A circle has no corners.','Yes! A triangle has three sides.','Yes! A square has four equal sides.'][k]:'Yes! One, two, three!';$('quiz').querySelectorAll('g')[k].innerHTML=a[k];$('next').hidden=false};$('answers').append(b)})
+}
+$('next').onclick=play;play()
+let color,stack=[]
+Object.entries({Red:'#ff455f',Orange:'#ff9621',Yellow:'#ffdb37',Green:'#45c779',Blue:'#409efe',Purple:'#a973ed',Pink:'#f88ac4',White:'#ffffff'}).forEach(([name,hex],i)=>{let b=document.createElement('button');b.setAttribute('aria-label',name);b.style.backgroundColor=hex;b.onclick=()=>{color=hex;for(let el of $('palette').children)el.setAttribute('aria-pressed',el===b)};$('palette').append(b);if(!i)b.click()})
+let svg=$('pic').querySelector('svg')
+svg.querySelectorAll('[fill="none"],[fill="#172344"],[fill="#ffca37"]').forEach(el=>el.style.pointerEvents='none')
+svg.querySelectorAll('[fill="white"]').forEach((el,k)=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label','Color area '+(k+1));el.onclick=()=>{stack.push([el,el.getAttribute('fill')]);el.setAttribute('fill',color)};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}})
+$('undo').onclick=()=>{let a=stack.pop();if(a)a[0].setAttribute('fill',a[1])}
+$('save').onclick=()=>{let im=new Image;im.onload=()=>{let c=document.createElement('canvas');c.width=1600;c.height=1200;let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let a=document.createElement('a');a.download='shape-freeze.png';a.href=c.toDataURL();a.click()};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg.cloneNode(true)))}
+</script></html>
+
